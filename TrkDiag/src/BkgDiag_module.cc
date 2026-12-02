@@ -585,9 +585,9 @@ namespace mu2e
       }
     }
 
-    // 3. Evaluate Condition 1: Creation Code Majority > 50%
-    float codeFrac = static_cast<float>(maxCodeCount) / static_cast<float>(dids.size()); 
-    if (bestCode != -1 && codeFrac > 0.5) {
+    // 3. Evaluate Condition 1: Creation Code Majority > 80%
+    float codeFrac = static_cast<float>(maxCodeCount) / static_cast<float>(dids.size());
+    if (bestCode != -1 && codeFrac > 0.8) {
       // 4. Find the dominant particle WITHIN that winning code
       art::Ptr<SimParticle> bestPart;
       unsigned maxPartCount = 0;
@@ -601,9 +601,9 @@ namespace mu2e
         }
       }
 
-      // 5. Evaluate Condition 2: Particle represents > 80% of that code's hits
+      // 5. Evaluate Condition 2: Particle represents > 90% of that code's hits
       float partInCodeFrac = static_cast<float>(maxPartCount) / static_cast<float>(maxCodeCount);
-      if (bestPart.isNonnull() && partInCodeFrac > 0.8) {
+      if (bestPart.isNonnull() && partInCodeFrac > 0.9) {
         mptr = bestPart;
         mmom = particleMoms[bestPart];
         mostCommonCode = bestCode;
