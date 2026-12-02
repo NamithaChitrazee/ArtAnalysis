@@ -42,8 +42,8 @@ namespace mu2e {
     }
 
     inline bool isCE(ProcessCode code) {
-      return code == ProcessCode::mu2eCeMinusEndpoint || // 167
-             code == ProcessCode::mu2eCePlusEndpoint;   // 168
+      return code == ProcessCode::mu2eCeMinusEndpoint ||  // 167
+             code == ProcessCode::mu2eCeMinusLeadingLog;  // 168
     }
 
     inline int classify(ProcessCode code) {
