@@ -22,6 +22,12 @@ CBD : {
   ComboHitCollection : "flagPH"
 }
 
+PMCEV : {
+  module_type : PionMuonCEVetoDiag
+  StrawDigiMCCollection : "compressDigiMCs"
+  ComboHitCollection : "flagPH"
+}
+
 SHD : {
   module_type : StrawHitDiag
   StrawDigiMCCollection : "compressDigiMCs"

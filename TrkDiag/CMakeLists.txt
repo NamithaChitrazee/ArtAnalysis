@@ -37,6 +37,24 @@ cet_build_plugin(BkgDiag art::module
       Offline::RecoDataProducts
 )
 
+cet_build_plugin(ComboHitBkgDiag art::module
+    REG_SOURCE src/ComboHitBkgDiag_module.cc
+    LIBRARIES REG
+      ArtAnalysis::TrkDiag
+
+      Offline::MCDataProducts
+      Offline::RecoDataProducts
+)
+
+cet_build_plugin(PionMuonCEVetoDiag art::module
+    REG_SOURCE src/PionMuonCEVetoDiag_module.cc
+    LIBRARIES REG
+      ArtAnalysis::TrkDiag
+
+      Offline::MCDataProducts
+      Offline::RecoDataProducts
+)
+
 cet_build_plugin(ComboHitDiag art::module
     REG_SOURCE src/ComboHitDiag_module.cc
     LIBRARIES REG
