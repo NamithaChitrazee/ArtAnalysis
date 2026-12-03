@@ -38,9 +38,11 @@ namespace mu2e {
     int  _pdg;
     int  _creationCode;
     bool _flaggedBkg;
-    bool _isPion;   // |pdg| == 211 or pdg == 111
-    bool _isMuon;   // |pdg| == 13
-    bool _isCE;     // pdg == 11 && creationCode == 168
+    bool  _isPion;      // |pdg| == 211 or pdg == 111
+    bool  _isMuon;      // |pdg| == 13
+    bool  _isCE;        // pdg == 11 && creationCode == 168
+    bool  _isLowPElec;  // |pdg| == 11 && start |p| < 20 MeV/c
+    float _startMom;    // start 3-momentum magnitude (MeV/c)
 
     // cumulative straw-hit counters
     // pions
@@ -52,9 +54,13 @@ namespace mu2e {
     // CE (pdg==11, creationCode==168)
     int _totalCE         = 0;
     int _vetoedCE        = 0;
+    // low-momentum electrons/positrons (|pdg|==11, |p|<20 MeV/c)
+    int _totalLowPElec   = 0;
+    int _vetoedLowPElec  = 0;
 
     static bool pionPdg(int pdg)  { return pdg == 211 || pdg == -211 || pdg == 111; }
     static bool muonPdg(int pdg)  { return pdg == 13  || pdg == -13; }
+    static bool elecPdg(int pdg)  { return pdg == 11  || pdg == -11; }
   };
 
   PionMuonCEVetoDiag::PionMuonCEVetoDiag(const art::EDAnalyzer::Table<Config>& config) :
@@ -74,6 +80,8 @@ namespace mu2e {
     _tree->Branch("isPion",       &_isPion,       "isPion/O");
     _tree->Branch("isMuon",       &_isMuon,       "isMuon/O");
     _tree->Branch("isCE",         &_isCE,         "isCE/O");
+    _tree->Branch("isLowPElec",   &_isLowPElec,   "isLowPElec/O");
+    _tree->Branch("startMom",     &_startMom,     "startMom/F");
   }
 
   void PionMuonCEVetoDiag::analyze(const art::Event& event) {
@@ -91,6 +99,8 @@ namespace mu2e {
       _isPion       = false;
       _isMuon       = false;
       _isCE         = false;
+      _isLowPElec   = false;
+      _startMom     = -1.0f;
 
       std::vector<StrawDigiIndex> dids;
       chcol.fillStrawDigiIndices(ich, dids);
@@ -104,10 +114,13 @@ namespace mu2e {
             _pdg          = sp->pdgId();
             _creationCode = static_cast<int>(sp->creationCode());
 
-            _isPion = pionPdg(_pdg);
-            _isMuon = muonPdg(_pdg);
-            _isCE   = (_pdg == 11 &&
-                       sp->creationCode() == ProcessCode::mu2eCeMinusLeadingLog);
+            _startMom   = static_cast<float>(sp->startMomentum().vect().mag());
+
+            _isPion     = pionPdg(_pdg);
+            _isMuon     = muonPdg(_pdg);
+            _isCE       = (_pdg == 11 &&
+                           sp->creationCode() == ProcessCode::mu2eCeMinusLeadingLog);
+            _isLowPElec = elecPdg(_pdg) && _startMom < 20.0f;
 
             int nsh = ch.nStrawHits();
 
@@ -122,6 +135,10 @@ namespace mu2e {
             if (_isCE) {
               _totalCE += nsh;
               if (_flaggedBkg) _vetoedCE += nsh;
+            }
+            if (_isLowPElec) {
+              _totalLowPElec += nsh;
+              if (_flaggedBkg) _vetoedLowPElec += nsh;
             }
           }
         }
@@ -151,6 +168,10 @@ namespace mu2e {
     std::cout << "   Total = " << _totalCE
               << "   Vetoed as bkg = " << _vetoedCE
               << "  (" << pct(_vetoedCE, _totalCE) << "%)\n";
+    std::cout << " Low-p e+/e- (|pdg| = 11, start |p| < 20 MeV/c):\n";
+    std::cout << "   Total = " << _totalLowPElec
+              << "   Vetoed as bkg = " << _vetoedLowPElec
+              << "  (" << pct(_vetoedLowPElec, _totalLowPElec) << "%)\n";
     std::cout << "========================================\n\n";
   }
 
