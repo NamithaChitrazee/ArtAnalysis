@@ -14,6 +14,7 @@ BD : {
   BkgClusterHitCollection:"flagPH"
   MCPrimary : compressDigiMCs
   ExpectedCHLevel : "uniquepanel"
+  debugLevel : 0
 }
 
 CBD : {

@@ -515,6 +515,12 @@ namespace mu2e
         }
       }
       _pfrac = (_lp != _fp) ? static_cast<float>(_np)/static_cast<float>(_lp - _fp) : 1.0f; 
+      if (_debug > 0)
+        std::cout << "[BkgDiag] kerasvars crho=" << _crho
+                  << " zdiff=" << _zdiff << " phidiff=" << _phidiff
+                  << " nsh=" << _nsh << " rmscrho=" << _rmscrho
+                  << " rmsctime=" << _rmsctime << " rmscphi=" << _rmscphi
+                  << " kerasQ=" << _kQ << std::endl;
       _bcdiag->Fill();
       ++_cluIdx;
     }
