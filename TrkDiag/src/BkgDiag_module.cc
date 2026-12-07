@@ -437,7 +437,7 @@ namespace mu2e
         _nsh += ch.nStrawHits();
         StrawHitFlag const& shf = bhit.flag();
         if(shf.hasAllProperties(StrawHitFlag::active)){
-          _nactive += ch.nStrawHits();
+          _nactive += ch.nStrawHits();  // active-flagged hits only; use nsh (not nactive) for classifier training
           if(ch._mask.level() == StrawIdMask::station) _nsha+= ch.nStrawHits();
         }
         if(shf.hasAllProperties(StrawHitFlag::bkg))_nbkg+= ch.nStrawHits();
