@@ -30,6 +30,13 @@ CBD : {
   BkgClusterCollection : "flagPH"
 }
 
+CBDpbar : {
+  module_type : ComboHitBkgDiagpbar
+  StrawDigiMCCollection : "compressDigiMCs"
+  ComboHitCollection : "flagPH"
+  BkgClusterCollection : "flagPH"
+}
+
 PMCEV : {
   module_type : PionMuonCEVetoDiag
   StrawDigiMCCollection : "compressDigiMCs"
@@ -99,6 +106,8 @@ TrkDiag : {
     HD : @local::HD
     BD : @local::BD
     BMCID : @local::BMCID
+    CBD : @local::CBD
+    CBDpbar : @local::CBDpbar
   }
 }
 

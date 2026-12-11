@@ -1,0 +1,37 @@
+#
+#  This script runs ComboHitBkgDiagpbar off of digis
+#  pbar/pion/muon version
+#
+#include "Production/JobConfig/digitize/prolog.fcl"
+#include "Offline/fcl/minimalMessageService.fcl"
+#include "Offline/fcl/standardServices.fcl"
+#include "Offline/TrkHitReco/fcl/prolog.fcl"
+#include "Offline/TrkReco/fcl/prolog.fcl"
+#include "ArtAnalysis/TrkDiag/fcl/prolog.fcl"
+#include "Offline/TrkPatRec/fcl/prolog.fcl"
+#include "Offline/CalPatRec/fcl/prolog.fcl"
+
+process_name : ComboHitBkgDiagpbar
+source : { module_type : RootInput }
+services : @local::Services.Reco
+physics : {
+  producers : {
+  @table::TrkHitReco.producers
+  @table::CalPatRec.producers
+  flagPH : @local::TrkHitReco.producers.FlagBkgHits
+  # flagPH : @local::CalPatRec.producers.DeltaFinder
+  }
+  analyzers :  {
+    CBDpbar : {
+      @table::CBDpbar
+    }
+  }
+  EndPath : [CBDpbar]
+  RecoPath : [@sequence::TrkHitReco.PrepareHits ]
+}
+services.TimeTracker.printSummary: true
+services.TFileService.fileName: "nts.owner.CBDpbar.version.sequence.root"
+physics.producers.FlagBkgHits.SaveBkgClusters : true
+services.DbService.purpose: MDC2020_best
+services.DbService.version: v1_3
+services.DbService.verbose : 2
