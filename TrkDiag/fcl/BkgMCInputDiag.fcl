@@ -1,0 +1,28 @@
+#
+#  This script runs BkgMCInputDiag off of digis
+#
+#include "Offline/fcl/minimalMessageService.fcl"
+#include "Offline/fcl/standardServices.fcl"
+#include "Offline/TrkHitReco/fcl/prolog.fcl"
+#include "ArtAnalysis/TrkDiag/fcl/prolog.fcl"
+
+process_name : BkgMCInputDiag
+source : { module_type : RootInput }
+services : @local::Services.Reco
+physics : {
+  producers : {
+  @table::TrkHitReco.producers
+  }
+  analyzers :  {
+    BMCID : {
+      @table::BMCID
+    }
+  }
+  EndPath : [BMCID]
+  RecoPath : [@sequence::TrkHitReco.PrepareHits ]
+}
+services.TimeTracker.printSummary: true
+services.TFileService.fileName: "nts.owner.BMCID.version.sequence.root"
+services.DbService.purpose: MDC2020_best
+services.DbService.version: v1_3
+services.DbService.verbose : 2

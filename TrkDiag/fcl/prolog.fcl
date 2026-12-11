@@ -17,6 +17,12 @@ BD : {
   debugLevel : 0
 }
 
+BMCID : {
+  module_type : BkgMCInputDiag
+  StrawDigiMCCollection : "compressDigiMCs"
+  ComboHitCollection : "makeSTH"
+}
+
 CBD : {
   module_type : ComboHitBkgDiag
   StrawDigiMCCollection : "compressDigiMCs"
@@ -92,6 +98,7 @@ TrkDiag : {
     SHD : @local::SHD
     HD : @local::HD
     BD : @local::BD
+    BMCID : @local::BMCID
   }
 }
 
