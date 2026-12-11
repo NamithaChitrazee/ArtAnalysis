@@ -5,6 +5,7 @@
 
 #include "Offline/RecoDataProducts/inc/ComboHit.hh"
 #include "Offline/RecoDataProducts/inc/StrawHitFlag.hh"
+#include "Offline/RecoDataProducts/inc/BkgCluster.hh"
 #include "Offline/MCDataProducts/inc/StrawDigiMC.hh"
 #include "Offline/MCDataProducts/inc/SimParticle.hh"
 #include "ArtAnalysis/TrkDiag/inc/BkgMCMatch.hh"
@@ -18,6 +19,7 @@ namespace mu2e{
     struct Config {
       fhicl::Atom<art::InputTag> ComboHitCollection { fhicl::Name("ComboHitCollection") };
       fhicl::Atom<art::InputTag> StrawDigiMCCollection { fhicl::Name("StrawDigiMCCollection") };
+      fhicl::Atom<art::InputTag> BkgClusterCollection { fhicl::Name("BkgClusterCollection") };
     };
 
     explicit ComboHitBkgDiag(const art::EDAnalyzer::Table<Config>& config);
@@ -29,9 +31,11 @@ namespace mu2e{
   private:
     art::ProductToken<ComboHitCollection> _chToken;
     art::ProductToken<StrawDigiMCCollection> _mcdigiToken;
+    art::ProductToken<BkgClusterCollection> _bkgcToken;
 
     const ComboHitCollection* _chcol = nullptr;
     const StrawDigiMCCollection* _mcdigis = nullptr;
+    const BkgClusterCollection* _bkgccol = nullptr;
 
     TTree* _tree = nullptr;
 
@@ -57,6 +61,11 @@ namespace mu2e{
     int _simId;
     int _parentSimId;
 
+    // cluster information
+    int _clusterId;        // index of BkgCluster this hit belongs to (-1 if not in a cluster)
+    bool _clusterIsSignal; // true if the cluster contains signal hits
+    bool _clusterIsBkg;    // true if the cluster contains background hits
+
     // event-level counters
     int _totalce  = 0;
     int _totalbkg = 0;
@@ -69,7 +78,8 @@ namespace mu2e{
   ComboHitBkgDiag::ComboHitBkgDiag(const art::EDAnalyzer::Table<Config>& config) :
     art::EDAnalyzer{config},
     _chToken(consumes<ComboHitCollection>(config().ComboHitCollection())),
-    _mcdigiToken(consumes<StrawDigiMCCollection>(config().StrawDigiMCCollection()))
+    _mcdigiToken(consumes<StrawDigiMCCollection>(config().StrawDigiMCCollection())),
+    _bkgcToken(consumes<BkgClusterCollection>(config().BkgClusterCollection()))
   {}
 
   void ComboHitBkgDiag::beginJob() {
@@ -96,13 +106,55 @@ namespace mu2e{
     // particle identity
     _tree->Branch("simId",         &_simId,         "simId/I");
     _tree->Branch("parentSimId",   &_parentSimId,   "parentSimId/I");
+
+    // cluster information
+    _tree->Branch("clusterId",      &_clusterId,      "clusterId/I");
+    _tree->Branch("clusterIsSignal", &_clusterIsSignal, "clusterIsSignal/O");
+    _tree->Branch("clusterIsBkg",   &_clusterIsBkg,   "clusterIsBkg/O");
   }
 
   void ComboHitBkgDiag::analyze(const art::Event& event) {
     _iev = event.id().event();
     _chcol   = event.getValidHandle(_chToken).product();
     _mcdigis = event.getValidHandle(_mcdigiToken).product();
+    _bkgccol = event.getValidHandle(_bkgcToken).product();
 
+    // Build a map from ComboHit index to cluster information
+    std::map<size_t, std::pair<int, std::pair<bool, bool>>> chIndexToCluster;
+    // map: ch_index -> (clusterId, (isSignal, isBkg))
+
+    for (size_t iclust = 0; iclust < _bkgccol->size(); ++iclust) {
+      BkgCluster const& cluster = _bkgccol->at(iclust);
+      bool clustIsSignal = false;
+      bool clustIsBkg = false;
+
+      // Loop over hits in this cluster to determine its classification
+      for (auto const& ich : cluster.hits()) {
+        std::vector<StrawDigiIndex> dids;
+        _chcol->fillStrawDigiIndices(ich, dids);
+
+        if (!dids.empty()) {
+          StrawDigiMC const& mcdigi = _mcdigis->at(dids[0]);
+          auto const& sgsp = mcdigi.earlyStrawGasStep();
+          if (sgsp.isNonnull()) {
+            art::Ptr<SimParticle> const& sp = sgsp->simParticle();
+            if (sp.isNonnull()) {
+              ProcessCode pCode = sp->creationCode();
+              if (pCode == ProcessCode::mu2eCeMinusEndpoint ||
+                  pCode == ProcessCode::mu2eCeMinusLeadingLog)
+                clustIsSignal = true;
+              if (BkgMCMatch::isBackground(pCode))
+                clustIsBkg = true;
+            }
+          }
+        }
+
+        // Record mapping for this hit
+        chIndexToCluster[ich] = {static_cast<int>(iclust), {clustIsSignal, clustIsBkg}};
+      }
+    }
+
+    // Now loop over all ComboHits and fill the tree
     for (size_t ich = 0; ich < _chcol->size(); ++ich) {
       ComboHit const& ch = _chcol->at(ich);
 
@@ -122,6 +174,9 @@ namespace mu2e{
       _isBkg        = false;
       _simId        = -1;
       _parentSimId  = -1;
+      _clusterId    = -1;
+      _clusterIsSignal = false;
+      _clusterIsBkg = false;
 
       std::vector<StrawDigiIndex> dids;
       _chcol->fillStrawDigiIndices(ich, dids);
@@ -164,6 +219,14 @@ namespace mu2e{
             }
           }
         }
+      }
+
+      // Look up cluster information for this hit
+      if (chIndexToCluster.find(ich) != chIndexToCluster.end()) {
+        auto const& clusterInfo = chIndexToCluster[ich];
+        _clusterId = clusterInfo.first;
+        _clusterIsSignal = clusterInfo.second.first;
+        _clusterIsBkg = clusterInfo.second.second;
       }
 
       _tree->Fill();

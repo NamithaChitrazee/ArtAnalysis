@@ -21,6 +21,7 @@ CBD : {
   module_type : ComboHitBkgDiag
   StrawDigiMCCollection : "compressDigiMCs"
   ComboHitCollection : "flagPH"
+  BkgClusterCollection : "flagPH"
 }
 
 PMCEV : {
