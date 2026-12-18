@@ -55,6 +55,7 @@ namespace mu2e{
     float _z;
     float _edep;
     int   _nStrawHits;
+    float _qual;
 
     // MC truth labels — based on PDG ID
     // Signal: PDG == 211 (pi+), -211 (pi-), 13 (mu-), -13 (mu+)
@@ -101,6 +102,7 @@ namespace mu2e{
     _tree->Branch("z",             &_z,             "z/F");
     _tree->Branch("edep",          &_edep,          "edep/F");
     _tree->Branch("nStrawHits",    &_nStrawHits,    "nStrawHits/I");
+    _tree->Branch("qual",          &_qual,          "qual/F");
 
     // MC truth labels
     _tree->Branch("isSignal",      &_isSignal,      "isSignal/O");
@@ -167,6 +169,7 @@ namespace mu2e{
       _z             = ch.pos().z();
       _edep          = ch.energyDep();
       _nStrawHits    = ch.nStrawHits();
+      _qual          = ch.qual();
       _flaggedBkg    = ch.flag().hasAllProperties(StrawHitFlag::bkg);
 
       // MC truth defaults (used when no digi MC or no sim particle available)
