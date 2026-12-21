@@ -57,6 +57,8 @@ namespace mu2e{
     float _qual;
     float _hcostVar;
     float _hphiVar;
+    float _hcostRes;
+    float _hphiRes;
 
     // MC truth labels
     bool _isSignal;   // processCode == 167 (mu2eCeMinusEndpoint) or 168 (mu2eCeMinusLeadingLog)
@@ -78,6 +80,9 @@ namespace mu2e{
     int _cemis    = 0;
     int _bkgtrue  = 0;
     int _sigmis   = 0;
+    int _stereoHits = 0;
+    int _nonzeroHcostVar = 0;
+    int _nonzeroHphiVar = 0;
   };
 
   ComboHitBkgDiag::ComboHitBkgDiag(const art::EDAnalyzer::Table<Config>& config) :
@@ -108,6 +113,8 @@ namespace mu2e{
     _tree->Branch("qual",          &_qual,          "qual/F");
     _tree->Branch("hcostVar",      &_hcostVar,      "hcostVar/F");
     _tree->Branch("hphiVar",       &_hphiVar,       "hphiVar/F");
+    _tree->Branch("hcostRes",      &_hcostRes,      "hcostRes/F");
+    _tree->Branch("hphiRes",       &_hphiRes,       "hphiRes/F");
 
     // MC truth labels
     _tree->Branch("isSignal",      &_isSignal,      "isSignal/O");
@@ -180,6 +187,8 @@ namespace mu2e{
       _qual          = ch.qual();
       _hcostVar      = ch.hcostVar();
       _hphiVar       = ch.hphiVar();
+      _hcostRes      = ch.hcostRes();
+      _hphiRes       = ch.hphiRes();
       _flaggedBkg    = ch.flag().hasAllProperties(StrawHitFlag::bkg);
 
       // MC truth defaults (used when no digi MC or no sim particle available)
@@ -244,6 +253,17 @@ namespace mu2e{
         _clusterIsBkg = clusterInfo.second.second;
       }
 
+      // Count stereo hits and non-zero variance values
+      if (ch.flag().hasAllProperties(StrawHitFlag::stereo)) {
+        _stereoHits++;
+      }
+      if (_hcostVar > 0.0) {
+        _nonzeroHcostVar++;
+      }
+      if (_hphiVar > 0.0) {
+        _nonzeroHphiVar++;
+      }
+
       _tree->Fill();
     }
   }
@@ -254,6 +274,11 @@ namespace mu2e{
     std::cout << " Total background hits = " << _totalbkg << "  True background hits = " << _bkgtrue << "\n";
     std::cout << " Total CE hits = "         << _totalce  << "  CE mis-tagged hits = "   << _cemis   << "\n";
     std::cout << " Total Signal hits = "     << _totalsig << "  Signal mis-tagged hits = " << _sigmis << "\n";
+    std::cout << "====================================\n";
+    std::cout << " STEREO HIT AND VARIANCE STATISTICS\n";
+    std::cout << " Stereo hits (with sline flag) = " << _stereoHits << "\n";
+    std::cout << " Hits with non-zero hcostVar = " << _nonzeroHcostVar << "\n";
+    std::cout << " Hits with non-zero hphiVar = " << _nonzeroHphiVar << "\n";
     std::cout << "====================================\n";
   }
 }
