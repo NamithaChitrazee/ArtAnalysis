@@ -55,6 +55,8 @@ namespace mu2e{
     float _wireRes;
     float _transRes;
     float _qual;
+    float _hcostVar;
+    float _hphiVar;
 
     // MC truth labels
     bool _isSignal;   // processCode == 167 (mu2eCeMinusEndpoint) or 168 (mu2eCeMinusLeadingLog)
@@ -104,6 +106,8 @@ namespace mu2e{
     _tree->Branch("wireRes",       &_wireRes,       "wireRes/F");
     _tree->Branch("transRes",      &_transRes,      "transRes/F");
     _tree->Branch("qual",          &_qual,          "qual/F");
+    _tree->Branch("hcostVar",      &_hcostVar,      "hcostVar/F");
+    _tree->Branch("hphiVar",       &_hphiVar,       "hphiVar/F");
 
     // MC truth labels
     _tree->Branch("isSignal",      &_isSignal,      "isSignal/O");
@@ -174,6 +178,8 @@ namespace mu2e{
       _wireRes       = ch.wireRes();
       _transRes      = ch.transRes();
       _qual          = ch.qual();
+      _hcostVar      = ch.hcostVar();
+      _hphiVar       = ch.hphiVar();
       _flaggedBkg    = ch.flag().hasAllProperties(StrawHitFlag::bkg);
 
       // MC truth defaults (used when no digi MC or no sim particle available)
