@@ -55,7 +55,11 @@ namespace mu2e{
     float _z;
     float _edep;
     int   _nStrawHits;
+    float _wireRes;
+    float _transRes;
     float _qual;
+    float _hcostRes;
+    float _hphiRes;
 
     // MC truth labels — based on PDG ID
     // Signal: PDG == 211 (pi+), -211 (pi-), 13 (mu-), -13 (mu+)
@@ -77,6 +81,9 @@ namespace mu2e{
     int _totalbkg = 0;
     int _sigtrue  = 0;
     int _bkgmis   = 0;
+    int _stereoHits = 0;
+    int _nonzeroHcostRes = 0;
+    int _nonzeroHphiRes = 0;
   };
 
   ComboHitBkgDiagpbar::ComboHitBkgDiagpbar(const art::EDAnalyzer::Table<Config>& config) :
@@ -102,7 +109,11 @@ namespace mu2e{
     _tree->Branch("z",             &_z,             "z/F");
     _tree->Branch("edep",          &_edep,          "edep/F");
     _tree->Branch("nStrawHits",    &_nStrawHits,    "nStrawHits/I");
+    _tree->Branch("wireRes",       &_wireRes,       "wireRes/F");
+    _tree->Branch("transRes",      &_transRes,      "transRes/F");
     _tree->Branch("qual",          &_qual,          "qual/F");
+    _tree->Branch("hcostRes",      &_hcostRes,      "hcostRes/F");
+    _tree->Branch("hphiRes",       &_hphiRes,       "hphiRes/F");
 
     // MC truth labels
     _tree->Branch("isSignal",      &_isSignal,      "isSignal/O");
@@ -169,7 +180,11 @@ namespace mu2e{
       _z             = ch.pos().z();
       _edep          = ch.energyDep();
       _nStrawHits    = ch.nStrawHits();
+      _wireRes       = ch.wireRes();
+      _transRes      = ch.transRes();
       _qual          = ch.qual();
+      _hcostRes      = ch.hcostRes();
+      _hphiRes       = ch.hphiRes();
       _flaggedBkg    = ch.flag().hasAllProperties(StrawHitFlag::bkg);
 
       // MC truth defaults (used when no digi MC or no sim particle available)
@@ -228,6 +243,17 @@ namespace mu2e{
         _clusterIsBkg = clusterInfo.second.second;
       }
 
+      // Count stereo hits and non-zero resolution values
+      if (ch.flag().hasAllProperties(StrawHitFlag::stereo)) {
+        _stereoHits++;
+      }
+      if (_hcostRes > 0.0) {
+        _nonzeroHcostRes++;
+      }
+      if (_hphiRes > 0.0) {
+        _nonzeroHphiRes++;
+      }
+
       _tree->Fill();
     }
   }
@@ -237,6 +263,11 @@ namespace mu2e{
     std::cout << " FINAL COUNTS OVER ALL EVENTS\n";
     std::cout << " Total signal hits (π±,μ±) = " << _totalsig << "  True signal hits = " << _sigtrue << "\n";
     std::cout << " Total background hits = "     << _totalbkg << "  Signal mis-tagged hits = " << _bkgmis << "\n";
+    std::cout << "====================================\n";
+    std::cout << " STEREO HIT AND RESOLUTION STATISTICS\n";
+    std::cout << " Stereo hits (with sline flag) = " << _stereoHits << "\n";
+    std::cout << " Hits with non-zero hcostRes = " << _nonzeroHcostRes << "\n";
+    std::cout << " Hits with non-zero hphiRes = " << _nonzeroHphiRes << "\n";
     std::cout << "====================================\n";
   }
 }
