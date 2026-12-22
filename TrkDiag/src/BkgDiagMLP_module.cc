@@ -86,6 +86,10 @@ namespace mu2e
       // MC truth branches
       int _singleIsBkg;          // 0 if signal, 1 if background (creationCode)
       int _multiIsBkg;           // 0 if signal, 1 if background
+
+      // ML quality branches
+      float _singleKerasQ;       // keras quality of single-hit cluster
+      float _multiKerasQ;        // keras quality of multi-hit cluster
   };
 
   BkgDiagMLP::BkgDiagMLP(const art::EDAnalyzer::Table<Config>& config) :
@@ -135,6 +139,9 @@ namespace mu2e
 
     _tree->Branch("singleIsBkg",        &_singleIsBkg,        "singleIsBkg/I");
     _tree->Branch("multiIsBkg",         &_multiIsBkg,         "multiIsBkg/I");
+
+    _tree->Branch("singleKerasQ",       &_singleKerasQ,       "singleKerasQ/F");
+    _tree->Branch("multiKerasQ",        &_multiKerasQ,        "multiKerasQ/F");
   }
 
   bool BkgDiagMLP::findData(const art::Event& e)
@@ -178,6 +185,7 @@ namespace mu2e
       _singleWireRes = singleHit.wireRes();
       _singleHcostRes = singleHit.hcostRes();
       _singleNStrawHits = singleHit.nStrawHits();
+      _singleKerasQ = singleCluster->kerasQ();
 
       // Get MC truth for single hit
       std::vector<StrawDigiIndex> dids;
@@ -235,6 +243,7 @@ namespace mu2e
         _deltaPhi = bestDeltaPhi;
         _deltaPhiDeg = bestDeltaPhi * 180.0f / M_PI;
         _distance3D = bestDistance3D;
+        _multiKerasQ = bestMultiCluster->kerasQ();
 
         // Get MC truth for multi-hit cluster (from first hit)
         int multiFirstHitIdx = bestMultiCluster->hits()[0];
