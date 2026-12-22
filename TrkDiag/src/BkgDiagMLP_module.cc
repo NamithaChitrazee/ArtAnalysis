@@ -40,7 +40,6 @@ namespace mu2e
 
     private:
       bool findData(const art::Event& e);
-      bool isSignal(const ComboHit& hit) const;
 
       art::ProductToken<ComboHitCollection> _chToken;
       art::ProductToken<BkgClusterCollection> _bkgcToken;
@@ -144,24 +143,6 @@ namespace mu2e
     _mcdigis = e.getValidHandle(_mcdigisToken).product();
     _bkgccol = e.getValidHandle(_bkgcToken).product();
     return true;
-  }
-
-  bool BkgDiagMLP::isSignal(const ComboHit& hit) const
-  {
-    std::vector<StrawDigiIndex> dids;
-    _chcol->fillStrawDigiIndices(_chcol->findComboHit(&hit), dids);
-
-    if (dids.empty()) return false;
-
-    StrawDigiMC const& mcdigi = _mcdigis->at(dids[0]);
-    auto const& sgsp = mcdigi.earlyStrawGasStep();
-    if (sgsp.isNonnull()) {
-      art::Ptr<SimParticle> const& sp = sgsp->simParticle();
-      if (sp.isNonnull()) {
-        return sp->creationCode() == 168;
-      }
-    }
-    return false;
   }
 
   void BkgDiagMLP::analyze(const art::Event& e)
