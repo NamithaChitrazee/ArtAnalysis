@@ -12,6 +12,7 @@ services : @local::Services.Reco
 physics : {
   producers : {
   @table::TrkHitReco.producers
+  flagPH : @local::TrkHitReco.producers.FlagBkgHits
   }
   analyzers :  {
     BMCID : {

@@ -1,0 +1,43 @@
+#
+# BkgDiagMLP: Generate training data for single-hit cluster ML cleanup
+# Extracts features for single-hit clusters near multi-hit clusters
+#
+#include "Offline/fcl/minimalMessageService.fcl"
+#include "Offline/fcl/standardServices.fcl"
+#include "Offline/TrkHitReco/fcl/prolog.fcl"
+
+process_name : BkgDiagMLP
+source : { module_type : RootInput }
+services : @local::Services.Reco
+
+physics : {
+  producers : {
+    @table::TrkHitReco.producers
+    flagPH : {
+      @table::TrkHitReco.producers.FlagBkgHits
+      ClusterAlgorithm : 6
+      DBSPhysMLPClustering : @local::TrkHitReco.DBSPhysClustererMLP
+    }
+  }
+  analyzers : {
+    BkgDiagMLP : {
+      module_type         : BkgDiagMLP
+      ComboHitCollection  : "makeSTH"
+      BkgClusterCollection : "flagPH:bkg"
+      StrawDigiMCCollection : "makeSD"
+      CutDeltaTime        : 10.0   # ns
+      CutDeltaPhi         : 10.0   # degrees
+    }
+  }
+
+  RecoPath : [@sequence::TrkHitReco.PrepareHits]
+  EndPath : [BkgDiagMLP]
+}
+
+services.TimeTracker.printSummary: true
+services.TFileService.fileName: "nts.owner.BkgDiagMLP.version.root"
+services.DbService.purpose: MDC2020_best
+services.DbService.version: v1_3
+services.DbService.verbose : 2
+
+physics.producers.FlagBkgHits.SaveBkgClusters : true

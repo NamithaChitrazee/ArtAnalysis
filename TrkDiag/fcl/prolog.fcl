@@ -37,6 +37,15 @@ CBDpbar : {
   BkgClusterCollection : "flagPH"
 }
 
+BkgDiagMLP : {
+  module_type : BkgDiagMLP
+  ComboHitCollection : "flagPH"
+  BkgClusterCollection : "flagPH"
+  StrawDigiMCCollection : "compressDigiMCs"
+  CutDeltaTime : 10.0
+  CutDeltaPhi : 10.0
+}
+
 PMCEV : {
   module_type : PionMuonCEVetoDiag
   StrawDigiMCCollection : "compressDigiMCs"
@@ -108,6 +117,7 @@ TrkDiag : {
     BMCID : @local::BMCID
     CBD : @local::CBD
     CBDpbar : @local::CBDpbar
+    BkgDiagMLP : @local::BkgDiagMLP
   }
 }
 
