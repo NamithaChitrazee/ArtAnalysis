@@ -185,7 +185,7 @@ namespace mu2e
       _singleWireRes = singleHit.wireRes();
       _singleHcostRes = singleHit.hcostRes();
       _singleNStrawHits = singleHit.nStrawHits();
-      _singleKerasQ = singleCluster->kerasQ();
+      _singleKerasQ = singleCluster->getKerasQ();
 
       // Get MC truth for single hit
       std::vector<StrawDigiIndex> dids;
@@ -243,7 +243,7 @@ namespace mu2e
         _deltaPhi = bestDeltaPhi;
         _deltaPhiDeg = bestDeltaPhi * 180.0f / M_PI;
         _distance3D = bestDistance3D;
-        _multiKerasQ = bestMultiCluster->kerasQ();
+        _multiKerasQ = bestMultiCluster->getKerasQ();
 
         // Get MC truth for multi-hit cluster (from first hit)
         int multiFirstHitIdx = bestMultiCluster->hits()[0];
