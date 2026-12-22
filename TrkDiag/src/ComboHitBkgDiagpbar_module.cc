@@ -57,6 +57,8 @@ namespace mu2e{
     int   _nStrawHits;
     float _wireRes;
     float _transRes;
+    float _uVar;
+    float _vVar;
     float _qual;
     float _hcostRes;
     float _hphiRes;
@@ -111,6 +113,8 @@ namespace mu2e{
     _tree->Branch("nStrawHits",    &_nStrawHits,    "nStrawHits/I");
     _tree->Branch("wireRes",       &_wireRes,       "wireRes/F");
     _tree->Branch("transRes",      &_transRes,      "transRes/F");
+    _tree->Branch("uVar",          &_uVar,          "uVar/F");
+    _tree->Branch("vVar",          &_vVar,          "vVar/F");
     _tree->Branch("qual",          &_qual,          "qual/F");
     _tree->Branch("hcostRes",      &_hcostRes,      "hcostRes/F");
     _tree->Branch("hphiRes",       &_hphiRes,       "hphiRes/F");
@@ -182,6 +186,8 @@ namespace mu2e{
       _nStrawHits    = ch.nStrawHits();
       _wireRes       = ch.wireRes();
       _transRes      = ch.transRes();
+      _uVar          = ch.uVar();
+      _vVar          = ch.vVar();
       _qual          = ch.qual();
       _hcostRes      = ch.hcostRes();
       _hphiRes       = ch.hphiRes();
