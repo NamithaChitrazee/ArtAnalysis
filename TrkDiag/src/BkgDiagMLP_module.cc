@@ -67,6 +67,7 @@ namespace mu2e
       float _singleVVar;         // v-direction variance
       float _singleWireRes;      // wire resolution
       float _singleHcostRes;     // hcost resolution
+      float _singleHphiRes;      // hphi resolution
       int _singleCreationCode;   // MC creation code
       int _singleNStrawHits;     // number of straw hits
 
@@ -121,6 +122,7 @@ namespace mu2e
     _tree->Branch("singleVVar",         &_singleVVar,         "singleVVar/F");
     _tree->Branch("singleWireRes",      &_singleWireRes,      "singleWireRes/F");
     _tree->Branch("singleHcostRes",     &_singleHcostRes,     "singleHcostRes/F");
+    _tree->Branch("singleHphiRes",      &_singleHphiRes,      "singleHphiRes/F");
     _tree->Branch("singleCreationCode", &_singleCreationCode, "singleCreationCode/I");
     _tree->Branch("singleNStrawHits",   &_singleNStrawHits,   "singleNStrawHits/I");
 
@@ -184,6 +186,7 @@ namespace mu2e
       _singleVVar = singleHit.vVar();
       _singleWireRes = singleHit.wireRes();
       _singleHcostRes = singleHit.hcostRes();
+      _singleHphiRes = singleHit.hphiRes();
       _singleNStrawHits = singleHit.nStrawHits();
       _singleKerasQ = singleCluster->getKerasQ();
 
