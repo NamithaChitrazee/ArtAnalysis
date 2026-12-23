@@ -61,13 +61,18 @@ namespace mu2e
       int _singleSize;           // number of hits in single-hit cluster (should be 1)
       float _singleTime;         // corrected time of single hit
       float _singleX, _singleY, _singleZ;
-      float _singlePhi;          // azimuthal angle
+      float _singlePhi;          // azimuthal angle (cluster)
       float _singleQual;         // quality metric
       float _singleUVar;         // u-direction variance
       float _singleVVar;         // v-direction variance
       float _singleWireRes;      // wire resolution
       float _singleHcostRes;     // hcost resolution
       float _singleHphiRes;      // hphi resolution
+      float _singleEnergyDep;    // energy deposition
+      float _singleTransRes;     // transverse resolution
+      float _singleUPos;         // position along wire
+      float _singleVPos;         // position perpendicular to wire
+      float _singleHitPhi;       // azimuthal angle (hit)
       int _singleCreationCode;   // MC creation code
       int _singleNStrawHits;     // number of straw hits
 
@@ -123,6 +128,11 @@ namespace mu2e
     _tree->Branch("singleWireRes",      &_singleWireRes,      "singleWireRes/F");
     _tree->Branch("singleHcostRes",     &_singleHcostRes,     "singleHcostRes/F");
     _tree->Branch("singleHphiRes",      &_singleHphiRes,      "singleHphiRes/F");
+    _tree->Branch("singleEnergyDep",    &_singleEnergyDep,    "singleEnergyDep/F");
+    _tree->Branch("singleTransRes",     &_singleTransRes,     "singleTransRes/F");
+    _tree->Branch("singleUPos",         &_singleUPos,         "singleUPos/F");
+    _tree->Branch("singleVPos",         &_singleVPos,         "singleVPos/F");
+    _tree->Branch("singleHitPhi",       &_singleHitPhi,       "singleHitPhi/F");
     _tree->Branch("singleCreationCode", &_singleCreationCode, "singleCreationCode/I");
     _tree->Branch("singleNStrawHits",   &_singleNStrawHits,   "singleNStrawHits/I");
 
@@ -187,6 +197,11 @@ namespace mu2e
       _singleWireRes = singleHit.wireRes();
       _singleHcostRes = singleHit.hcostRes();
       _singleHphiRes = singleHit.hphiRes();
+      _singleEnergyDep = singleHit.energyDep();
+      _singleTransRes = singleHit.transRes();
+      _singleUPos = singleHit.uPos();
+      _singleVPos = singleHit.vPos();
+      _singleHitPhi = singleHit.phi();
       _singleNStrawHits = singleHit.nStrawHits();
       _singleKerasQ = singleCluster->getKerasQ();
 
